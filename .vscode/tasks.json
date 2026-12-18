@@ -1,0 +1,77 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev:web",
+      "type": "npm",
+      "script": "dev",
+      "path": "${workspaceFolder}/apps/web",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "dev:api",
+      "type": "npm",
+      "script": "start:dev",
+      "path": "${workspaceFolder}/apps/api",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "dev:worker",
+      "type": "npm",
+      "script": "start:dev",
+      "path": "${workspaceFolder}/apps/worker",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "infra:up",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "cwd": "${workspaceFolder}/infra",
+      "problemMatcher": []
+    },
+    {
+      "label": "infra:down",
+      "type": "shell",
+      "command": "docker compose down",
+      "cwd": "${workspaceFolder}/infra",
+      "problemMatcher": []
+    },
+    {
+      "label": "lint:all",
+      "type": "npm",
+      "script": "lint",
+      "path": "${workspaceFolder}",
+      "problemMatcher": [
+        "$eslint-stylish"
+      ]
+    },
+    {
+      "label": "typecheck:all",
+      "type": "npm",
+      "script": "typecheck",
+      "path": "${workspaceFolder}",
+      "problemMatcher": [
+        "$tsc"
+      ]
+    },
+    {
+      "label": "test:all",
+      "type": "npm",
+      "script": "test",
+      "path": "${workspaceFolder}",
+      "problemMatcher": []
+    },
+    {
+      "label": "build:all",
+      "type": "npm",
+      "script": "build",
+      "path": "${workspaceFolder}",
+      "problemMatcher": [
+        "$tsc"
+      ]
+    }
+  ]
+}

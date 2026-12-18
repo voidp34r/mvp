@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "updates": [
+    {
+      "package-ecosystem": "npm",
+      "directory": "/",
+      "schedule": {
+        "interval": "weekly",
+        "day": "monday"
+      },
+      "open-pull-requests-limit": 5,
+      "labels": [
+        "dependencies",
+        "security"
+      ],
+      "groups": {
+        "frontend-deps": {
+          "patterns": [
+            "next",
+            "react",
+            "tailwindcss",
+            "shadcn/*",
+            "lucide-*",
+            "@radix-ui/*"
+          ]
+        },
+        "backend-deps": {
+          "patterns": [
+            "@nestjs/*",
+            "prisma",
+            "@prisma/client",
+            "bullmq",
+            "ioredis"
+          ]
+        },
+        "dev-deps": {
+          "patterns": [
+            "vitest",
+            "jest",
+            "playwright",
+            "eslint",
+            "prettier",
+            "typescript"
+          ]
+        }
+      },
+      "commit-message": {
+        "prefix": "deps",
+        "prefix-development": "deps",
+        "include": "scope"
+      },
+      "ignore": []
+    },
+    {
+      "package-ecosystem": "docker",
+      "directory": "/infra",
+      "schedule": {
+        "interval": "weekly",
+        "day": "monday"
+      },
+      "open-pull-requests-limit": 5,
+      "labels": [
+        "dependencies",
+        "security"
+      ]
+    },
+    {
+      "package-ecosystem": "github-actions",
+      "directory": "/",
+      "schedule": {
+        "interval": "weekly",
+        "day": "monday"
+      },
+      "open-pull-requests-limit": 5,
+      "labels": [
+        "ci",
+        "security"
+      ]
+    }
+  ]
+}

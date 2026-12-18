@@ -1,0 +1,84 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": true,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "editor.parameterHints.enabled": true,
+  "editor.quickSuggestions": {
+    "strings": true
+  },
+  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "javascript.updateImportsOnFileMove.enabled": "always",
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.next": true,
+    "**/build": true,
+    "**/.turbo": true,
+    "**/.vercel": true
+  },
+  "files.associations": {
+    "*.md": "markdown",
+    "*.yml": "yaml",
+    "*.yaml": "yaml",
+    "*.env": "dotenv",
+    "*.dockerfile": "dockerfile"
+  },
+  "cSpell.enabled": true,
+  "cSpell.allowCompoundWords": true,
+  "cSpell.words": [
+    "CommandCenter",
+    "dotenv",
+    "shadcn",
+    "Radix",
+    "Prisma",
+    "NestJS",
+    "BullMQ",
+    "OpenTelemetry",
+    "NVIDIA",
+    "Prisma"
+  ],
+  "git.autofetch": true,
+  "git.decorations.compareIgnored": true,
+  "[typescript]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "dbaeumer.vscode-eslint",
+    "editor.formatOnSave": true
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.wordWrap": "on"
+  },
+  "yaml.schemas": {
+    "https://json.schemastore.org/github-workflow": ".github/workflows/*.yml",
+    "https://json.schemastore.org/docker-compose": "docker-compose*.yml"
+  },
+  "telemetry.telemetryLevel": "off",
+  "explorer.confirmDelete": true,
+  "workbench.editor.enablePreview": false,
+  "terminal.integrated.fontFamily": "monospace",
+  "spellright.documentTypes": [
+    "markdown",
+    "latex",
+    "plaintext"
+  ]
+}

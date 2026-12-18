@@ -1,0 +1,20 @@
+# CODEOWNERS
+# https://docs.github.com/en/repositories/managing-your-repositorys-files-and-features/managing-code-owners
+
+# Default owners for everything
+* @lazaro
+
+# Backend (NestJS)
+/apps/api/ @lazaro
+# Frontend (Next.js)
+/apps/web/ @lazaro
+# Worker (BullMQ)
+/apps/worker/ @lazaro
+# Shared packages
+/packages/ @lazaro
+# Infrastructure
+/infra/ @lazaro
+# Documentation
+/docs/ @lazaro
+.github/ @lazaro
+.vscode/ @lazaro
