@@ -2,89 +2,64 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Web: Next.js (dev)",
-      "type": "pwa-node",
-      "request": "launch",
-      "cwd": "${workspaceFolder}/apps/web",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev"
-      ],
-      "port": 3000,
-      "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ],
-      "envFile": "${workspaceFolder}/apps/web/.env.local",
-      "restart": true
-    },
-    {
-      "name": "API: NestJS (dev)",
-      "type": "pwa-node",
+      "name": "Debug API (NestJS)",
+      "type": "node",
       "request": "launch",
       "cwd": "${workspaceFolder}/apps/api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "start:debug"
-      ],
+      "runtimeArgs": ["run", "start:debug"],
       "port": 3001,
       "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ],
+      "skipFiles": ["<node_internals>/**"],
       "envFile": "${workspaceFolder}/apps/api/.env",
       "restart": true
     },
     {
-      "name": "Worker: BullMQ (dev)",
-      "type": "pwa-node",
-      "request": "launch",
-      "cwd": "${workspaceFolder}/apps/worker",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "start:dev"
-      ],
-      "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ],
-      "envFile": "${workspaceFolder}/apps/worker/.env",
-      "restart": true
-    },
-    {
-      "name": "Tests: Web (Vitest)",
+      "name": "Debug Web (Next.js)",
       "type": "pwa-node",
       "request": "launch",
       "cwd": "${workspaceFolder}/apps/web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "exec",
-        "vitest",
-        "run"
-      ],
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000,
       "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ]
+      "skipFiles": ["<node_internals>/**"],
+      "envFile": "${workspaceFolder}/apps/web/.env",
+      "restart": true
     },
     {
-      "name": "Tests: API (Vitest)",
+      "name": "Debug Worker",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/apps/worker",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start:dev"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "envFile": "${workspaceFolder}/apps/worker/.env",
+      "restart": true
+    },
+    {
+      "name": "Attach to API (Docker)",
+      "type": "node",
+      "request": "attach",
+      "name": "Attach to API",
+      "port": 9229,
+      "address": "localhost",
+      "localRoot": "${workspaceFolder}/apps/api",
+      "remoteRoot": "/app",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "Debug Tests (Vitest)",
       "type": "pwa-node",
       "request": "launch",
       "cwd": "${workspaceFolder}/apps/api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "exec",
-        "vitest",
-        "run"
-      ],
+      "runtimeArgs": ["exec", "vitest", "run", "--reporter=verbose"],
       "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ]
+      "skipFiles": ["<node_internals>/**"],
+      "envFile": "${workspaceFolder}/apps/api/.env"
     }
   ]
 }

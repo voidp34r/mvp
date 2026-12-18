@@ -27,8 +27,10 @@ Descreva o que realmente acontece.
 
 - Telas, logs ou traces (anexe arquivos)
 - Versão do navegador e SO
+- Ambiente: local / kubernetes / produção
 
 ## Contexto adicional
 
 - Variáveis de ambiente envolvidas
 - Integrações afetadas
+- Logs de erro

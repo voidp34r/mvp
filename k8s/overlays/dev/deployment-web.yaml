@@ -1,0 +1,11 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: command-center-web
+  namespace: command-center
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          imagePullPolicy: Never

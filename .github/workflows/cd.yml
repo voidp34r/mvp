@@ -1,0 +1,84 @@
+name: CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - production
+      image_tag:
+        description: 'Docker image tag'
+        required: false
+        default: 'latest'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'v1.28.0'
+
+      - name: Configure kubeconfig
+        run: |
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Verify cluster connection
+        run: kubectl cluster-info
+
+      - name: Apply namespace
+        run: kubectl apply -f k8s/namespace.yaml
+
+      - name: Apply configmap and secrets
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/secrets.yaml
+
+      - name: Update image tags
+        run: |
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/command-center-web:latest|ghcr.io/${{ github.repository_owner }}/command-center-web:${{ github.event.inputs.image_tag }}|g" k8s/deployment-web.yaml
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/command-center-api:latest|ghcr.io/${{ github.repository_owner }}/command-center-api:${{ github.event.inputs.image_tag }}|g" k8s/deployment-api.yaml
+          sed -i "s|ghcr.io/${{ github.repository_owner }}/command-center-worker:latest|ghcr.io/${{ github.repository_owner }}/command-center-worker:${{ github.event.inputs.image_tag }}|g" k8s/deployment-worker.yaml
+
+      - name: Apply deployments
+        run: kubectl apply -f k8s/
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/command-center-web -n command-center --timeout=300s
+          kubectl rollout status deployment/command-center-api -n command-center --timeout=300s
+          kubectl rollout status deployment/command-center-worker -n command-center --timeout=300s
+
+      - name: Verify deployment
+        run: kubectl get all -n command-center
+
+      - name: Notify deployment
+        if: always()
+        run: echo "Deployment to ${{ github.event.inputs.environment }} finished with status: ${{ job.status }}"
+
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker://docker://aquasec/trivy:latest
+        with:
+          args: "fs --exit-code 0 --severity HIGH,CRITICAL ."
+
+      - name: Docker image scan
+        uses: docker://docker://aquasec/trivy:latest
+        with:
+          args: "image --exit-code 0 --severity HIGH,CRITICAL ghcr.io/${{ github.repository_owner }}/command-center-api:${{ github.event.inputs.image_tag }}"

@@ -23,3 +23,16 @@ Qual problema ela resolve?
 ## Integrações e IA envolvidas
 
 ## Notas de segurança
+
+## Testes necessários
+
+- [ ] Testes unitários
+- [ ] Testes de integração
+- [ ] Testes E2E
+
+## Definition of Done
+
+- [ ] Código implementado
+- [ ] Testes passando
+- [ ] Documentação atualizada
+- [ ] PR aprovado e mergeado

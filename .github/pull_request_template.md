@@ -15,6 +15,7 @@ Descreva as alterações propostas neste pull request.
 - Quais áreas foram afetadas? (ex: autenticação, tarefas, IA, integrações)
 - Há impacto no banco de dados ou em migrações Prisma?
 - Há novas variáveis de ambiente?
+- Há mudanças nos manifests do Kubernetes?
 
 ## Como foi testado
 
@@ -22,6 +23,7 @@ Descreva as alterações propostas neste pull request.
 - [ ] Testes de integração
 - [ ] Testes E2E (Playwright)
 - [ ] Teste manual
+- [ ] Teste em Kubernetes local (Docker Desktop)
 
 ## Checklist
 
@@ -31,7 +33,15 @@ Descreva as alterações propostas neste pull request.
 - [ ] Há documentação atualizada (quando aplicável)
 - [ ] Não há segredos ou tokens comprometidos
 - [ ] Seguido Conventional Commits (`feat:`, `fix:`, `docs:`, etc.)
+- [ ] Imagens Docker construídas e testadas localmente
+- [ ] Manifestos Kubernetes atualizados
 
 ## Issue relacionada
 
 Closes #
+
+## Checklist de Deploy
+
+- [ ] Deploy em staging funcionou
+- [ ] Health checks passando
+- [ ] Rollback testado (se necessário)

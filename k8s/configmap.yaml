@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: command-center-config
+  namespace: command-center
+  labels:
+    app: command-center
+data:
+  NODE_ENV: "production"
+  PORT: "3001"
+  NEXTAUTH_URL: "http://command-center.local"
+  API_BASE_URL: "http://command-center-api:3001"
+  FRONTEND_URL: "http://command-center.local"
+  NVIDIA_NIM_BASE_URL: "https://integrate.api.nvidia.com/v1"
+  NVIDIA_NIM_MODEL: "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  AUTH_PROVIDER: "oidc"
+  REDIS_URL: "redis://redis:6379"
+  DATABASE_URL: "postgresql://commandcenter:commandcenter@postgres:5432/commandcenter?schema=public"

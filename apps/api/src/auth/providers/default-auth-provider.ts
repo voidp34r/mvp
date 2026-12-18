@@ -14,7 +14,9 @@ export class DefaultAuthProvider implements AuthProviderPort {
     const basicUser = process.env.BASIC_AUTH_USUARIO;
     const basicPass = process.env.BASIC_AUTH_SENHA;
     if (basicUser && basicPass && input.email !== basicUser) {
-      throw new UnauthorizedException('Somente o usuario basico configurado e permitido em desenvolvimento');
+      throw new UnauthorizedException(
+        'Somente o usuario basico configurado e permitido em desenvolvimento'
+      );
     }
     if (input.password !== basicPass) {
       throw new UnauthorizedException('Senha invalida para o usuario basico');

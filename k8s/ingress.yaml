@@ -1,0 +1,41 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: command-center-ingress
+  namespace: command-center
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - command-center.local
+      secretName: command-center-tls
+  rules:
+    - host: command-center.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: command-center-web
+                port:
+                  number: 3000
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: command-center-api
+                port:
+                  number: 3001
+          - path: /api/(.*)
+            pathType: Prefix
+            backend:
+              service:
+                name: command-center-api
+                port:
+                  number: 3001

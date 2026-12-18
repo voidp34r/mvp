@@ -2,19 +2,35 @@
 # https://docs.github.com/en/repositories/managing-your-repositorys-files-and-features/managing-code-owners
 
 # Default owners for everything
-* @lazaro
+* @voidp34r
 
 # Backend (NestJS)
-/apps/api/ @lazaro
+/apps/api/ @voidp34r
+
 # Frontend (Next.js)
-/apps/web/ @lazaro
+/apps/web/ @voidp34r
+
 # Worker (BullMQ)
-/apps/worker/ @lazaro
+/apps/worker/ @voidp34r
+
 # Shared packages
-/packages/ @lazaro
+/packages/ @voidp34r
+
 # Infrastructure
-/infra/ @lazaro
+/infra/ @voidp34r
+/k8s/ @voidp34r
+
 # Documentation
-/docs/ @lazaro
-.github/ @lazaro
-.vscode/ @lazaro
+/docs/ @voidp34r
+
+# GitHub configuration
+.github/ @voidp34r
+
+# VS Code configuration
+.vscode/ @voidp34r
+
+# Scripts
+/scripts/ @voidp34r
+
+# Tests
+/tests/ @voidp34r

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: command-center-web
+  namespace: command-center
+  labels:
+    app: command-center-web
+spec:
+  type: ClusterIP
+  selector:
+    app: command-center-web
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      protocol: TCP

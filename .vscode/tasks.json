@@ -28,14 +28,14 @@
     {
       "label": "infra:up",
       "type": "shell",
-      "command": "docker compose up -d",
+      "command": "docker compose -f infra/docker-compose.yml up -d",
       "cwd": "${workspaceFolder}/infra",
       "problemMatcher": []
     },
     {
       "label": "infra:down",
       "type": "shell",
-      "command": "docker compose down",
+      "command": "docker compose -f infra/docker-compose.yml down",
       "cwd": "${workspaceFolder}/infra",
       "problemMatcher": []
     },
@@ -44,18 +44,14 @@
       "type": "npm",
       "script": "lint",
       "path": "${workspaceFolder}",
-      "problemMatcher": [
-        "$eslint-stylish"
-      ]
+      "problemMatcher": ["$eslint-stylish"]
     },
     {
       "label": "typecheck:all",
       "type": "npm",
       "script": "typecheck",
       "path": "${workspaceFolder}",
-      "problemMatcher": [
-        "$tsc"
-      ]
+      "problemMatcher": ["$tsc"]
     },
     {
       "label": "test:all",
@@ -69,9 +65,28 @@
       "type": "npm",
       "script": "build",
       "path": "${workspaceFolder}",
-      "problemMatcher": [
-        "$tsc"
-      ]
+      "problemMatcher": ["$tsc"]
+    },
+    {
+      "label": "k8s:apply-dev",
+      "type": "shell",
+      "command": "kubectl apply -k k8s/overlays/dev",
+      "cwd": "${workspaceFolder}",
+      "problemMatcher": []
+    },
+    {
+      "label": "k8s:apply-prod",
+      "type": "shell",
+      "command": "kubectl apply -k k8s/overlays/prod",
+      "cwd": "${workspaceFolder}",
+      "problemMatcher": []
+    },
+    {
+      "label": "k8s:rollout-status",
+      "type": "shell",
+      "command": "kubectl rollout status deployment/command-center-web -n command-center && kubectl rollout status deployment/command-center-api -n command-center && kubectl rollout status deployment/command-center-worker -n command-center",
+      "cwd": "${workspaceFolder}",
+      "problemMatcher": []
     }
   ]
 }
