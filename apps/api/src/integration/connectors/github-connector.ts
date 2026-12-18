@@ -1,18 +1,19 @@
-import { Injectable, Logger } from '@nestjs/common';
-import {
-  IntegrationConnectorPort,
-  SyncResult,
-} from '../interfaces/integration-connector.interface';
-import type { IntegrationCredential } from '.prisma/client';
-
-const GITHUB_API = 'https://api.github.com';
-
 /**
  * Conector GitHub - leitura primeiro (ADR-003).
  * Sincroniza Issues, Pull Requests e Repositorios via API oficial.
  * Respeita rate limits do GitHub (5000 req/h para autenticado).
  * Previne duplicidade usando IDs de origem do GitHub.
  */
+import { Injectable, Logger } from '@nestjs/common';
+import {
+  IntegrationConnectorPort,
+  SyncResult,
+} from '../interfaces/integration-connector.interface';
+import type { IntegrationCredential } from '.prisma/client';
+import * as crypto from 'crypto';
+
+const GITHUB_API = 'https://api.github.com';
+
 @Injectable()
 export class GitHubConnector implements IntegrationConnectorPort {
   private readonly logger = new Logger(GitHubConnector.name);
@@ -193,7 +194,6 @@ export class GitHubConnector implements IntegrationConnectorPort {
 }
 
 function decryptCredential(ciphertextBase64: string): string {
-  const crypto = require('crypto');
   const raw = process.env.INTEGRATION_ENCRYPTION_KEY;
   if (!raw) throw new Error('INTEGRATION_ENCRYPTION_KEY nao definida');
   const key = Buffer.from(raw, 'base64');

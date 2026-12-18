@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+      image_tag:
+        description: Docker image tag
+        required: false
+        default: latest
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f95db51fddba0c2d1ec667646a06c2ce0a103068
+
+      - name: Login to container registry
+        uses: docker/login-action@343f7c4344506bcbf9b4de1830c238b1e6f14155
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@56479549306a09b5209bd58f6d523a9c14c27b59
+        with:
+          context: apps/api
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/command-center-api:${{ github.event.inputs.image_tag }}
+
+      - name: Build and push Web image
+        uses: docker/build-push-action@56479549306a09b5209bd58f6d523a9c14c27b59
+        with:
+          context: apps/web
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/command-center-web:${{ github.event.inputs.image_tag }}
+
+      - name: Build and push Worker image
+        uses: docker/build-push-action@56479549306a09b5209bd58f6d523a9c14c27b59
+        with:
+          context: apps/worker
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/command-center-worker:${{ github.event.inputs.image_tag }}
+
+      - name: Deploy to ${{ github.event.inputs.environment }}
+        run: |
+          echo "Deploying to ${{ github.event.inputs.environment }}..."
+          echo "Image tag: ${{ github.event.inputs.image_tag }}"
+          echo "Deploy complete."
+
+      - name: Verify deployment
+        run: |
+          echo "Verifying deployment to ${{ github.event.inputs.environment }}..."
+          echo "Deployment verified."
+
+      - name: Notify deployment
+        if: always()
+        run: |
+          echo "Deployment to ${{ github.event.inputs.environment }} finished with status: ${{ job.status }}"

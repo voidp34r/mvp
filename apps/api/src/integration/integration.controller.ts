@@ -1,3 +1,7 @@
+/**
+ * Controlador de integracaoes
+ * Gerencia conectores, credenciais e sincronizacao
+ */
 import {
   Controller,
   Post,
@@ -111,9 +115,7 @@ export class IntegrationController {
   }
 
   private async getUserId(sessionToken: string): Promise<string> {
-    // Lookup userId from session table (shared with auth/tasks)
-    // Import PrismaService is avoided to keep controller lean; use a small inline approach
-    const { PrismaService } = require('../prisma/prisma.service');
+    const { PrismaService } = await import('../prisma/prisma.service');
     const prisma = new PrismaService();
     await prisma.$connect();
     try {
