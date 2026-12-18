@@ -4,11 +4,6 @@ import { PrismaService } from '../../prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 
-/**
- * Adaptador padrao de autenticacao local.
- * Producao deve ser substituido por adaptador OIDC/provedor gerenciado (ADR-002).
- * Nao implementa criptografia propria: usa bcryptjs (biblioteca estabelecida).
- */
 @Injectable()
 export class DefaultAuthProvider implements AuthProviderPort {
   private readonly logger = new Logger(DefaultAuthProvider.name);
@@ -16,22 +11,68 @@ export class DefaultAuthProvider implements AuthProviderPort {
   constructor(private readonly prisma: PrismaService) {}
 
   async register(input: { email: string; password: string; name: string }) {
-    const passwordHash = await bcrypt.hash(input.password, 12);
-    const userId = randomBytes(16).toString('hex');
+    const basicUser = process.env.BASIC_AUTH_USUARIO;
+    const basicPass = process.env.BASIC_AUTH_SENHA;
+    if (basicUser && basicPass && input.email !== basicUser) {
+      throw new UnauthorizedException('Somente o usuario basico configurado e permitido em desenvolvimento');
+    }
+    if (input.password !== basicPass) {
+      throw new UnauthorizedException('Senha invalida para o usuario basico');
+    }
 
-    await this.prisma.user.create({
-      data: {
-        id: userId,
-        email: input.email,
-        name: input.name,
-        passwordHash,
-      },
-    });
-
-    return { userId, email: input.email };
+    let user = await this.prisma.user.findUnique({ where: { email: input.email } });
+    if (!user) {
+      const passwordHash = await bcrypt.hash(input.password, 12);
+      const userId = randomBytes(16).toString('hex');
+      user = await this.prisma.user.create({
+        data: {
+          id: userId,
+          email: input.email,
+          name: input.name,
+          passwordHash,
+          role: 'USER',
+        },
+      });
+      this.logger.log('Usuario basico criado: ' + user.id + ' (' + input.email + ')');
+    }
+    return { userId: user.id, email: user.email };
   }
 
   async login(input: { email: string; password: string }) {
+    const basicUser = process.env.BASIC_AUTH_USUARIO;
+    const basicPass = process.env.BASIC_AUTH_SENHA;
+
+    if (basicUser && basicPass) {
+      if (input.email !== basicUser || input.password !== basicPass) {
+        throw new UnauthorizedException('Credenciais invalidas');
+      }
+      let user = await this.prisma.user.findUnique({ where: { email: input.email } });
+      if (!user) {
+        const passwordHash = await bcrypt.hash(input.password, 12);
+        const userId = randomBytes(16).toString('hex');
+        user = await this.prisma.user.create({
+          data: {
+            id: userId,
+            email: input.email,
+            name: 'Usuario Basico',
+            passwordHash,
+            role: 'USER',
+          },
+        });
+        this.logger.log('Usuario basico criado no login: ' + user.id + ' (' + input.email + ')');
+      }
+      const accessToken = randomBytes(32).toString('hex');
+      return {
+        accessToken,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name ?? null,
+          role: user.role,
+        },
+      };
+    }
+
     const user = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('Credenciais invalidas');
@@ -86,7 +127,7 @@ export class DefaultAuthProvider implements AuthProviderPort {
   }
 
   async revokeAllSessions(input: { userId: string }) {
-    this.logger.log(`Todas sessoes revogadas via provedor: ${input.userId}`);
+    this.logger.log('Todas sessoes revogadas via provedor: ' + input.userId);
     return;
   }
 }
