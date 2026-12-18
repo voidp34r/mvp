@@ -34,6 +34,7 @@ model User {
   projects           Project[]
   tasks              Task[]
   taskHistory        TaskHistory[]
+  integrations       Integration[]
   verificationTokens VerificationToken[]
   auditLogs          AuthAuditLog[]
 
@@ -199,5 +200,89 @@ model TaskHistory {
   createdAt DateTime @default(now())
 
   @@index([taskId])
+  @@index([createdAt])
+}
+
+
+enum IntegrationType {
+  GITHUB
+  EMAIL
+  CALENDAR
+  FILES
+  DOCUMENTS
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  INACTIVE
+  ERROR
+  PENDING_AUTH
+}
+
+enum SyncStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum SyncDirection {
+  INBOUND
+  OUTBOUND
+  BIDIRECTIONAL
+}
+
+model Integration {
+  id            String           @id @default(cuid())
+  type          IntegrationType
+  name          String
+  status        IntegrationStatus @default(PENDING_AUTH)
+  config        Json?
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastSyncAt    DateTime?
+  syncInterval  Int?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  credentials   IntegrationCredential?
+  syncLogs      IntegrationSyncLog[]
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@unique([type, userId])
+}
+
+model IntegrationCredential {
+  id            String   @id @default(cuid())
+  integrationId String   @unique
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  accessToken   String
+  refreshToken  String?
+  tokenExpiresAt DateTime?
+  scope         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model IntegrationSyncLog {
+  id            String   @id @default(cuid())
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  status        SyncStatus @default(PENDING)
+  direction     SyncDirection @default(INBOUND)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  recordsProcessed Int   @default(0)
+  recordsCreated  Int   @default(0)
+  recordsUpdated  Int   @default(0)
+  recordsFailed   Int   @default(0)
+  errorMessage  String?
+  errorDetails  Json?
+  createdAt     DateTime @default(now())
+
+  @@index([integrationId])
+  @@index([status])
   @@index([createdAt])
 }
