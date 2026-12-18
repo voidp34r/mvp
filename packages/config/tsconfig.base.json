@@ -30,7 +30,9 @@
       "@command-center/config/*": [
         "../../packages/config/*"
       ]
-    }
+    },
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
   "exclude": [
     "node_modules",

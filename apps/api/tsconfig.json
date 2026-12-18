@@ -2,7 +2,15 @@
   "extends": "../../packages/config/tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "rootDir": "./src"
+    "baseUrl": "./",
+    "paths": {
+      "@command-center/shared": [
+        "../../packages/shared/src/index"
+      ],
+      "@command-center/shared/*": [
+        "../../packages/shared/src/*"
+      ]
+    }
   },
   "include": [
     "src"
