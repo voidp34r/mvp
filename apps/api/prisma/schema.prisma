@@ -35,6 +35,8 @@ model User {
   tasks              Task[]
   taskHistory        TaskHistory[]
   integrations       Integration[]
+  aiUsageLogs        AIUsageLog[]
+  aiPreference       AIPreference?
   verificationTokens VerificationToken[]
   auditLogs          AuthAuditLog[]
 
@@ -285,4 +287,60 @@ model IntegrationSyncLog {
   @@index([integrationId])
   @@index([status])
   @@index([createdAt])
+}
+
+
+enum AIProviderType {
+  NVIDIA_NIM
+  OPENAI
+  ANTHROPIC
+}
+
+enum AIActionType {
+  CHAT
+  SUMMARY_DAILY
+  SUMMARY_DOCUMENT
+  TASK_EXTRACTION
+  PRIORITY_CLASSIFICATION
+  SEMANTIC_SEARCH
+  ORGANIZATION_SUGGESTION
+}
+
+model AIUsageLog {
+  id            String         @id @default(cuid())
+  provider      AIProviderType
+  model         String
+  actionType    AIActionType
+  promptTokens  Int
+  completionTokens Int
+  totalTokens   Int
+  estimatedCost Decimal?     @db.Decimal(10, 6)
+  latencyMs     Int
+  userId        String?
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  success       Boolean        @default(true)
+  errorMessage  String?
+  createdAt     DateTime       @default(now())
+
+  @@index([userId])
+  @@index([provider])
+  @@index([actionType])
+  @@index([createdAt])
+}
+
+model AIPreference {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider      AIProviderType @default(NVIDIA_NIM)
+  model         String   @default("nvidia/nemotron-3.5-super-vl-120b-a12b")
+  maxTokensPerRequest Int   @default(4000)
+  maxTokensPerDay   Int   @default(50000)
+  temperature   Float    @default(0.7)
+  requireConfirmation Boolean @default(true)
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId])
 }
