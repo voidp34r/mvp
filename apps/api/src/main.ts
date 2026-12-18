@@ -1,10 +1,27 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, Logger } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { LoggerService } from './observability/logger.service';
+import { MetricsService } from './observability/metrics.service';
+import { TelemetryInterceptor } from './observability/telemetry.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const loggerService = new LoggerService();
+  const metricsService = new MetricsService();
+
+  const app = await NestFactory.create(AppModule, {
+    logger: false,
+  });
+
+  app.use((req: any, res: any, next: any) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Content-Security-Policy', "default-src 'self'");
+    next();
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -14,9 +31,10 @@ async function bootstrap() {
     })
   );
 
+  app.useGlobalInterceptors(new TelemetryInterceptor(metricsService, loggerService));
+
   app.setGlobalPrefix('api');
 
-  // Swagger / OpenAPI (contrato da API)
   const config = new DocumentBuilder()
     .setTitle('Command Center API')
     .setDescription('API da plataforma Command Center')
@@ -27,10 +45,10 @@ async function bootstrap() {
 
   const port = process.env.PORT ?? 3001;
   await app.listen(port);
-  console.log(`Command Center API escutando na porta ${port}`);
+  Logger.log('Command Center API escutando na porta ' + port);
 }
 
 bootstrap().catch((err) => {
-  console.error(err);
+  Logger.error(err);
   process.exit(1);
 });
